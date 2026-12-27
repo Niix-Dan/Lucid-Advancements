@@ -28,6 +28,7 @@ public final class AdvancementCard implements Comparable<AdvancementCard> {
     private final float progressRatio;
     private final List<FormattedCharSequence> wrappedDescription;
     private final List<CriterionEntry> criteria = new ArrayList<>();
+    private int completedCriteriaCount;
 
     private final boolean expanded;
     private final boolean tracked;
@@ -84,6 +85,7 @@ public final class AdvancementCard implements Comparable<AdvancementCard> {
         for (String criterion : progress.getCompletedCriteria()) {
             String label = CriterionTranslator.resolve(advancementId, criterion);
             criteria.add(new CriterionEntry(criterion, LucidConfig.cardIconDone + " " + label, true));
+            completedCriteriaCount++;
         }
         for (String criterion : progress.getRemainingCriteria()) {
             String label = CriterionTranslator.resolve(advancementId, criterion);
@@ -168,6 +170,10 @@ public final class AdvancementCard implements Comparable<AdvancementCard> {
         int lineY = y + baseHeight + 3;
         guiGraphics.drawString(font, Component.translatable(Constants.MOD_ID + ".gui.card.requirements"),
                 x + LucidConfig.cardTextXOffset, lineY, LucidConfig.cardRequirementsLabelColor, true);
+        String progressText = completedCriteriaCount + "/" + criteria.size();
+        guiGraphics.drawString(font, progressText,
+                x + width - LucidConfig.cardTextXOffset - font.width(progressText), lineY,
+                LucidConfig.cardRequirementsLabelColor, true);
         lineY += 11;
 
         if (criteria.isEmpty()) {
