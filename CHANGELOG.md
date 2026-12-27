@@ -1,3 +1,10 @@
+## v1.2.3
+
+* Added a toggle to expand the category sidebar for longer mod and category names #41
+* Added a completed/total requirements counter to expanded advancement cards #40
+
+---
+
 ## v1.2.21
 
 * Hotfix: Fixed a bug on the data config files with localized flag.

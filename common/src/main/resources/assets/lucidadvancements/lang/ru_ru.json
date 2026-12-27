@@ -21,6 +21,8 @@
   "lucidadvancements.gui.progressbar.tracked.prefix": "Отслеживается: ",
 
   "lucidadvancements.gui.card.requirements": "Требования:",
+  "lucidadvancements.gui.sidebar.expand": "Развернуть боковую панель",
+  "lucidadvancements.gui.sidebar.collapse": "Свернуть боковую панель",
   "lucidadvancements.gui.card.no_requirements": "• Нет видимых требований...",
 
   "lucidadvancements.overlay.hidden_count": "  + еще %s...",

@@ -21,6 +21,8 @@
   "lucidadvancements.gui.progressbar.tracked.prefix": "Seguido: ",
 
   "lucidadvancements.gui.card.requirements": "Requisitos:",
+  "lucidadvancements.gui.sidebar.expand": "Expandir barra lateral",
+  "lucidadvancements.gui.sidebar.collapse": "Contraer barra lateral",
   "lucidadvancements.gui.card.no_requirements": "• Sin requisitos visibles...",
 
   "lucidadvancements.overlay.hidden_count": "  + %s más...",
