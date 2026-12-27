@@ -55,6 +55,7 @@ public final class LucidAdvancementsScreen extends Screen implements ClientAdvan
 
     private AdvancementNode expandedNode = null;
     private AdvancementNode selectedRoot = null;
+    private boolean sidebarExpanded;
 
     private final LucidScrollHandler mainScroll = new LucidScrollHandler();
     private final LucidScrollHandler sidebarScroll = new LucidScrollHandler();
@@ -65,6 +66,9 @@ public final class LucidAdvancementsScreen extends Screen implements ClientAdvan
 
     private static final int SIDEBAR_SCROLLBAR_GUTTER = 10;
     private static final int SIDEBAR_SCROLLBAR_MARGIN = 6;
+    private static final int SIDEBAR_EXPANDED_EXTRA_WIDTH = 60;
+    private static final int SIDEBAR_TOGGLE_WIDTH = 16;
+    private static final int SIDEBAR_TOGGLE_HEIGHT = 22;
 
     public LucidAdvancementsScreen(ClientAdvancements clientAdvancements) {
         super(Component.literal("Lucid Advancements"));
@@ -82,6 +86,40 @@ public final class LucidAdvancementsScreen extends Screen implements ClientAdvan
 
     private double getScaleFactor() {
         return minecraft == null ? 1.0 : GuiScale.scaleFactor(minecraft);
+    }
+
+    private int sidebarWidth() {
+        int configuredWidth = ScreenMetrics.sidebarWidth();
+        if (!sidebarExpanded) {
+            return configuredWidth;
+        }
+
+        int maxWidth = Math.max(configuredWidth,
+                width - (ScreenMetrics.contentMargin() * 2) - 200);
+        return Math.min(configuredWidth + SIDEBAR_EXPANDED_EXTRA_WIDTH, maxWidth);
+    }
+
+    private int contentX() {
+        return sidebarWidth() + ScreenMetrics.contentMargin();
+    }
+
+    private int contentWidth() {
+        return width - sidebarWidth() - (ScreenMetrics.contentMargin() * 2);
+    }
+
+    private int sidebarToggleX() {
+        return sidebarWidth() - (SIDEBAR_TOGGLE_WIDTH / 2);
+    }
+
+    private int sidebarToggleY() {
+        return (height - SIDEBAR_TOGGLE_HEIGHT) / 2;
+    }
+
+    private boolean isSidebarToggleHovered(double mouseX, double mouseY) {
+        int toggleX = sidebarToggleX();
+        int toggleY = sidebarToggleY();
+        return mouseX >= toggleX && mouseX <= toggleX + SIDEBAR_TOGGLE_WIDTH
+                && mouseY >= toggleY && mouseY <= toggleY + SIDEBAR_TOGGLE_HEIGHT;
     }
 
     private boolean isSearching() {
@@ -299,7 +337,7 @@ public final class LucidAdvancementsScreen extends Screen implements ClientAdvan
             return;
         }
 
-        int maxTextWidth = (int) ((ScreenMetrics.sidebarWidth() - 28 - SIDEBAR_SCROLLBAR_GUTTER) / 0.85f);
+        int maxTextWidth = (int) ((sidebarWidth() - 28 - SIDEBAR_SCROLLBAR_GUTTER) / 0.85f);
 
         rootNodes.sort(sidebarComparator());
 
@@ -473,7 +511,7 @@ public final class LucidAdvancementsScreen extends Screen implements ClientAdvan
             return;
         }
 
-        int contentWidth = ScreenMetrics.contentWidth(width);
+        int contentWidth = contentWidth();
         String query = searchBox.getValue().toLowerCase();
         boolean searching = !query.isEmpty();
 
@@ -600,10 +638,11 @@ public final class LucidAdvancementsScreen extends Screen implements ClientAdvan
         renderTopBar(guiGraphics);
         renderSidebar(guiGraphics, scaleFactor, scaledMouseX, scaledMouseY);
         renderProgressBar(guiGraphics);
+        renderSidebarToggle(guiGraphics, scaledMouseX, scaledMouseY);
 
         boolean searching = isSearching();
-        int contentX = ScreenMetrics.contentX();
-        int contentWidth = ScreenMetrics.contentWidth(width);
+        int contentX = contentX();
+        int contentWidth = contentWidth();
         int viewportY = ScreenMetrics.viewportY(searching);
         int viewportHeight = viewportHeight(viewportY);
 
@@ -618,17 +657,24 @@ public final class LucidAdvancementsScreen extends Screen implements ClientAdvan
         guiGraphics.pose().popPose();
 
         renderHoverTooltip(guiGraphics, hover, mouseX, mouseY);
+        if (isSidebarToggleHovered(scaledMouseX, scaledMouseY)) {
+            String tooltipKey = sidebarExpanded
+                    ? Constants.MOD_ID + ".gui.sidebar.collapse"
+                    : Constants.MOD_ID + ".gui.sidebar.expand";
+            guiGraphics.renderTooltip(font, Component.translatable(tooltipKey), mouseX, mouseY);
+        }
     }
 
     private void renderTopBar(GuiGraphics guiGraphics) {
-        int contentX = ScreenMetrics.contentX();
-        guiGraphics.fillGradient(ScreenMetrics.sidebarWidth(), 0, width, ScreenMetrics.topBarHeight(), LucidConfig.screenTopBarGradientStart, LucidConfig.screenTopBarGradientEnd);
-        guiGraphics.fill(ScreenMetrics.sidebarWidth(), ScreenMetrics.topBarHeight() - 1, width, ScreenMetrics.topBarHeight(), LucidConfig.screenTopBarBorder);
+        int sidebarWidth = sidebarWidth();
+        int contentX = contentX();
+        guiGraphics.fillGradient(sidebarWidth, 0, width, ScreenMetrics.topBarHeight(), LucidConfig.screenTopBarGradientStart, LucidConfig.screenTopBarGradientEnd);
+        guiGraphics.fill(sidebarWidth, ScreenMetrics.topBarHeight() - 1, width, ScreenMetrics.topBarHeight(), LucidConfig.screenTopBarBorder);
         guiGraphics.drawString(font, Component.translatable("key.advancements"), contentX, 20, LucidConfig.screenSidebarTextSelected, true);
     }
 
     private void renderSidebar(GuiGraphics guiGraphics, double scaleFactor, int scaledMouseX, int scaledMouseY) {
-        int sidebarWidth = ScreenMetrics.sidebarWidth();
+        int sidebarWidth = sidebarWidth();
         int viewportBottom = height - ScreenMetrics.sidebarProgressHeight();
 
         guiGraphics.fillGradient(0, 0, sidebarWidth, height, LucidConfig.screenSidebarGradientStart, LucidConfig.screenSidebarGradientEnd);
@@ -657,6 +703,23 @@ public final class LucidAdvancementsScreen extends Screen implements ClientAdvan
         sidebarScroll.renderScrollbar(guiGraphics, sidebarWidth, SIDEBAR_SCROLLBAR_MARGIN, sidebarViewportY(), sidebarViewportHeight());
 
         guiGraphics.disableScissor();
+    }
+
+    private void renderSidebarToggle(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        int toggleX = sidebarToggleX();
+        int toggleY = sidebarToggleY();
+        boolean hovered = isSidebarToggleHovered(mouseX, mouseY);
+        int backgroundColor = hovered ? LucidConfig.widgetBackgroundHovered : LucidConfig.widgetBackgroundIdle;
+        int borderColor = hovered ? LucidConfig.widgetBorderHovered : LucidConfig.widgetBorderIdle;
+        int textColor = hovered ? LucidConfig.widgetTextHovered : LucidConfig.widgetTextIdle;
+
+        guiGraphics.fill(toggleX, toggleY, toggleX + SIDEBAR_TOGGLE_WIDTH, toggleY + SIDEBAR_TOGGLE_HEIGHT, backgroundColor);
+        guiGraphics.fill(toggleX, toggleY, toggleX + SIDEBAR_TOGGLE_WIDTH, toggleY + 1, borderColor);
+        guiGraphics.fill(toggleX, toggleY + SIDEBAR_TOGGLE_HEIGHT - 1, toggleX + SIDEBAR_TOGGLE_WIDTH, toggleY + SIDEBAR_TOGGLE_HEIGHT, borderColor);
+        guiGraphics.fill(toggleX, toggleY, toggleX + 1, toggleY + SIDEBAR_TOGGLE_HEIGHT, borderColor);
+        guiGraphics.fill(toggleX + SIDEBAR_TOGGLE_WIDTH - 1, toggleY, toggleX + SIDEBAR_TOGGLE_WIDTH, toggleY + SIDEBAR_TOGGLE_HEIGHT, borderColor);
+        guiGraphics.drawCenteredString(font, sidebarExpanded ? "<" : ">",
+                toggleX + SIDEBAR_TOGGLE_WIDTH / 2, toggleY + (SIDEBAR_TOGGLE_HEIGHT - 8) / 2, textColor);
     }
 
     private int sidebarViewportY() {
@@ -695,7 +758,7 @@ public final class LucidAdvancementsScreen extends Screen implements ClientAdvan
     }
 
     private void renderProgressBar(GuiGraphics guiGraphics) {
-        int sidebarWidth = ScreenMetrics.sidebarWidth();
+        int sidebarWidth = sidebarWidth();
         int progressAreaY = height - ScreenMetrics.sidebarProgressHeight();
 
         guiGraphics.fillGradient(0, progressAreaY, sidebarWidth - 1, height, LucidConfig.screenProgressBarGradientStart, LucidConfig.screenProgressBarGradientEnd);
@@ -895,7 +958,14 @@ public final class LucidAdvancementsScreen extends Screen implements ClientAdvan
             return true;
         }
 
-        if (mouseX <= ScreenMetrics.sidebarWidth()) {
+        if (isSidebarToggleHovered(mouseX, mouseY)) {
+            sidebarExpanded = !sidebarExpanded;
+            rebuildSidebarCache();
+            needsRecalculation = true;
+            return true;
+        }
+
+        if (mouseX <= sidebarWidth()) {
             if (handleSidebarClick(mouseX, mouseY)) {
                 return true;
             }
@@ -909,7 +979,7 @@ public final class LucidAdvancementsScreen extends Screen implements ClientAdvan
     private boolean handleSidebarClick(double mouseX, double mouseY) {
         int sidebarViewportBottom = height - ScreenMetrics.sidebarProgressHeight();
 
-        if (sidebarScroll.handleMouseDown(mouseX, mouseY, ScreenMetrics.sidebarWidth(), SIDEBAR_SCROLLBAR_MARGIN, sidebarViewportY(), sidebarViewportHeight())) {
+        if (sidebarScroll.handleMouseDown(mouseX, mouseY, sidebarWidth(), SIDEBAR_SCROLLBAR_MARGIN, sidebarViewportY(), sidebarViewportHeight())) {
             return true;
         }
 
@@ -947,8 +1017,8 @@ public final class LucidAdvancementsScreen extends Screen implements ClientAdvan
         boolean searching = isSearching();
         int viewportY = ScreenMetrics.viewportY(searching);
         int viewportHeight = viewportHeight(viewportY);
-        int contentX = ScreenMetrics.contentX();
-        int contentWidth = ScreenMetrics.contentWidth(width);
+        int contentX = contentX();
+        int contentWidth = contentWidth();
 
         if (mouseX >= contentX && mouseX <= contentX + contentWidth && mouseY >= viewportY && mouseY <= viewportY + viewportHeight
                 && handleCardClick(mouseX, mouseY, contentX, contentWidth, viewportY, viewportHeight)) {
@@ -1040,7 +1110,7 @@ public final class LucidAdvancementsScreen extends Screen implements ClientAdvan
             return true;
         }
 
-        if (mouseX <= ScreenMetrics.sidebarWidth()) {
+        if (mouseX <= sidebarWidth()) {
             sidebarScroll.handleMouseScrolled(scrollY, LucidConfig.sidebarScrollSpeed);
             return true;
         }

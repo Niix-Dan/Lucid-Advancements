@@ -21,6 +21,8 @@
   "lucidadvancements.gui.progressbar.tracked.prefix": "已追踪: ",
 
   "lucidadvancements.gui.card.requirements": "要求:",
+  "lucidadvancements.gui.sidebar.expand": "展开侧边栏",
+  "lucidadvancements.gui.sidebar.collapse": "收起侧边栏",
   "lucidadvancements.gui.card.no_requirements": "• 没有可见的要求...",
 
   "lucidadvancements.overlay.hidden_count": "  + 还有 %s 个...",

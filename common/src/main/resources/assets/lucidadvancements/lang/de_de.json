@@ -21,6 +21,8 @@
   "lucidadvancements.gui.progressbar.tracked.prefix": "Verfolgt: ",
 
   "lucidadvancements.gui.card.requirements": "Anforderungen:",
+  "lucidadvancements.gui.sidebar.expand": "Seitenleiste erweitern",
+  "lucidadvancements.gui.sidebar.collapse": "Seitenleiste verkleinern",
   "lucidadvancements.gui.card.no_requirements": "• Keine sichtbaren Anforderungen...",
 
   "lucidadvancements.overlay.hidden_count": "  + %s weitere...",
